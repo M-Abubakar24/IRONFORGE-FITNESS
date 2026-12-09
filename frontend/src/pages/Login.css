@@ -1,0 +1,157 @@
+
+/* =================================
+   IRONFORGE LOGIN PAGE
+================================= */
+
+.login-page {
+  min-height: 650px;
+  padding: 75px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 40%, #14243A 0%, #080D18 65%);
+}
+
+.login-container {
+  width: 100%;
+  max-width: 460px;
+  padding: 42px;
+  background: #14243A;
+  border: 1px solid #334155;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 12px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #F1F5F9;
+}
+
+.login-logo span {
+  color: #38BDF8;
+}
+
+.login-subtitle {
+  text-align: center;
+  color: #A1A1AA;
+  font-size: 13px;
+  margin-bottom: 32px;
+}
+
+.login-form {
+  display: grid;
+  gap: 20px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.login-field label {
+  color: #CBD5E1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.login-field input {
+  width: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+  color: #F1F5F9;
+  background: #080D18;
+  border: 1px solid #334155;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  transition: 0.3s;
+}
+
+.login-field input:focus {
+  border-color: #38BDF8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.1);
+}
+
+.login-field input::placeholder {
+  color: #64748B;
+}
+
+.login-submit {
+  width: 100%;
+  padding: 16px;
+  margin-top: 5px;
+  background: #2563EB;
+  border: 1px solid #2563EB;
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.login-submit:hover {
+  background: #38BDF8;
+  border-color: #38BDF8;
+  color: #080D18;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-error {
+  padding: 13px;
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.login-register {
+  text-align: center;
+  color: #A1A1AA;
+  font-size: 12px;
+  margin-top: 27px;
+}
+
+.login-register a,
+.login-home {
+  color: #38BDF8;
+  font-weight: 700;
+}
+
+.login-register a:hover,
+.login-home:hover {
+  color: white;
+}
+
+.login-home {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  margin-top: 22px;
+}
+
+@media (max-width: 500px) {
+  .login-page {
+    padding: 50px 18px;
+  }
+
+  .login-container {
+    padding: 30px 22px;
+  }
+
+  .login-logo {
+    font-size: 36px;
+  }
+}

@@ -4,13 +4,16 @@ const cors = require("cors");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
-
+const authRoutes = require("./routes/authRoutes");
 const app = express();
-
+const membershipRoutes = require("./routes/membershipRoutes");
+const subscriptionRoutes = require("./routes/subscriptionRoutes");
 // Middleware
 app.use(cors());
 app.use(express.json());
-
+app.use("/api/auth", authRoutes);
+app.use("/api/membership", membershipRoutes);
+app.use("/api/subscriptions", subscriptionRoutes);
 // Health check
 app.get("/", (req, res) => {
   res.status(200).json({

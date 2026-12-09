@@ -1,0 +1,158 @@
+
+/* =================================
+   IRONFORGE REGISTRATION PAGE
+================================= */
+
+.register-page {
+  min-height: 700px;
+  padding: 65px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 40%, #14243A 0%, #080D18 65%);
+}
+
+.register-container {
+  width: 100%;
+  max-width: 480px;
+  padding: 38px 42px;
+  background: #14243A;
+  border: 1px solid #334155;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.register-logo {
+  text-align: center;
+  margin-bottom: 12px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #F1F5F9;
+}
+
+.register-logo span {
+  color: #38BDF8;
+}
+
+.register-subtitle {
+  text-align: center;
+  color: #A1A1AA;
+  font-size: 13px;
+  margin-bottom: 28px;
+}
+
+.register-form {
+  display: grid;
+  gap: 17px;
+}
+
+.register-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.register-field label {
+  color: #CBD5E1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.register-field input {
+  width: 100%;
+  padding: 14px;
+  box-sizing: border-box;
+  color: #F1F5F9;
+  background: #080D18;
+  border: 1px solid #334155;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  transition: 0.3s;
+}
+
+.register-field input:focus {
+  border-color: #38BDF8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.1);
+}
+
+.register-field input::placeholder {
+  color: #64748B;
+}
+
+.register-submit {
+  width: 100%;
+  padding: 16px;
+  margin-top: 7px;
+  background: #2563EB;
+  border: 1px solid #2563EB;
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.register-submit:hover {
+  background: #38BDF8;
+  border-color: #38BDF8;
+  color: #080D18;
+}
+
+.register-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-error {
+  padding: 13px;
+  margin-bottom: 18px;
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.register-login {
+  text-align: center;
+  color: #A1A1AA;
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+.register-login a,
+.register-home {
+  color: #38BDF8;
+  font-weight: 700;
+}
+
+.register-login a:hover,
+.register-home:hover {
+  color: white;
+}
+
+.register-home {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  margin-top: 20px;
+}
+
+@media (max-width: 500px) {
+  .register-page {
+    padding: 45px 16px;
+  }
+
+  .register-container {
+    padding: 30px 22px;
+  }
+
+  .register-logo {
+    font-size: 36px;
+  }
+}

@@ -1,69 +1,53 @@
 
-import { Check, X, ArrowRight, Crown, Dumbbell, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Check,
+  X,
+  ArrowRight,
+  Crown,
+  Dumbbell,
+  Zap,
+} from "lucide-react";
 import { Link } from "react-router-dom";
+import api from "../services/api";
 
-const plans = [
-  {
-    name: "BASIC",
-    subtitle: "START YOUR JOURNEY",
-    price: "3,000",
-    icon: Dumbbell,
-    description: "Everything you need to start building a stronger you.",
-    features: [
-      "Full gym floor access",
-      "Standard gym equipment",
-      "Locker access",
-      "General fitness guidance",
-    ],
-    unavailable: [
-      "Group fitness classes",
-      "Personal training",
-      "Personalized workout plan",
-    ],
-    popular: false,
-  },
-  {
-    name: "PRO",
-    subtitle: "LEVEL UP YOUR TRAINING",
-    price: "5,000",
-    icon: Zap,
-    description: "More guidance, more opportunities, more progress.",
-    features: [
-      "Full gym floor access",
-      "Standard gym equipment",
-      "Locker access",
-      "Group fitness classes",
-      "Workout planning",
-      "Progress tracking",
-    ],
-    unavailable: [
-      "Personal training sessions",
-    ],
-    popular: true,
-  },
-  {
-    name: "ELITE",
-    subtitle: "THE COMPLETE EXPERIENCE",
-    price: "8,000",
-    icon: Crown,
-    description: "A premium experience with individual fitness guidance.",
-    features: [
-      "Full gym floor access",
-      "Standard gym equipment",
-      "Locker access",
-      "Group fitness classes",
-      "Workout planning",
-      "Progress tracking",
-      "Personal training sessions",
-      "Personalized workout plan",
-      "Priority support",
-    ],
-    unavailable: [],
-    popular: false,
-  },
-];
+const planIcons = {
+  basic: Dumbbell,
+  pro: Zap,
+  elite: Crown,
+};
 
 const Membership = () => {
+  const [plans, setPlans] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const fetchPlans = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await api.get("/membership");
+
+      if (response.data.success) {
+        setPlans(response.data.plans);
+      }
+    } catch (err) {
+      console.error("Membership plans error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to load membership plans. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlans();
+  }, []);
+
   return (
     <main className="membership-page">
 
@@ -106,75 +90,116 @@ const Membership = () => {
           </p>
         </div>
 
-        <div className="membership-grid">
+        {loading && (
+          <p className="membership-loading">
+            Loading membership plans...
+          </p>
+        )}
 
-          {plans.map((plan) => {
-            const Icon = plan.icon;
+        {!loading && error && (
+          <div className="membership-error">
+            <p>{error}</p>
+            <button
+              type="button"
+              className="membership-join-button"
+              onClick={fetchPlans}
+            >
+              TRY AGAIN
+              <ArrowRight size={17} />
+            </button>
+          </div>
+        )}
 
-            return (
-              <article
-                className={`membership-card ${plan.popular ? "membership-popular" : ""}`}
-                key={plan.name}
-              >
-                {plan.popular && (
-                  <span className="membership-popular-label">
-                    MOST POPULAR
-                  </span>
-                )}
+        {!loading && !error && plans.length === 0 && (
+          <p className="membership-loading">
+            No membership plans are currently available.
+          </p>
+        )}
 
-                <div className="membership-icon">
-                  <Icon size={28} />
-                </div>
+        {!loading && !error && plans.length > 0 && (
+          <div className="membership-grid">
 
-                <span className="membership-subtitle">
-                  {plan.subtitle}
-                </span>
+            {plans.map((plan) => {
+              const Icon = planIcons[plan.slug] || Dumbbell;
 
-                <h3>{plan.name}</h3>
-
-                <p className="membership-description">
-                  {plan.description}
-                </p>
-
-                <div className="membership-price">
-                  <span>PKR</span>
-                  <strong>{plan.price}</strong>
-                  <small>/ MONTH</small>
-                </div>
-
-                <Link
-                  to="/register"
-                  className="membership-join-button"
+              return (
+                <article
+                  className={`membership-card ${
+                    plan.isPopular ? "membership-popular" : ""
+                  }`}
+                  key={plan._id}
                 >
-                  CHOOSE {plan.name}
-                  <ArrowRight size={17} />
-                </Link>
+                  {plan.isPopular && (
+                    <span className="membership-popular-label">
+                      MOST POPULAR
+                    </span>
+                  )}
 
-                <div className="membership-features">
-                  <h4>WHAT'S INCLUDED</h4>
+                  <div className="membership-icon">
+                    <Icon size={28} />
+                  </div>
 
-                  {plan.features.map((feature) => (
-                    <div className="membership-feature" key={feature}>
-                      <Check size={17} />
-                      <span>{feature}</span>
-                    </div>
-                  ))}
+                  <span className="membership-subtitle">
+                    {plan.subtitle}
+                  </span>
 
-                  {plan.unavailable.map((feature) => (
-                    <div
-                      className="membership-feature membership-disabled"
-                      key={feature}
-                    >
-                      <X size={17} />
-                      <span>{feature}</span>
-                    </div>
-                  ))}
-                </div>
-              </article>
-            );
-          })}
+                  <h3>{plan.name}</h3>
 
-        </div>
+                  <p className="membership-description">
+                    {plan.description}
+                  </p>
+
+                  <div className="membership-price">
+                    <span>{plan.currency || "PKR"}</span>
+                    <strong>
+                      {Number(plan.price).toLocaleString("en-PK")}
+                    </strong>
+                    <small>/ MONTH</small>
+                  </div>
+
+                  <Link
+                    to="/register"
+                    state={{ selectedPlan: plan.slug }}
+                    className="membership-join-button"
+                  >
+                    CHOOSE {plan.name}
+                    <ArrowRight size={17} />
+                  </Link>
+
+                  <div className="membership-features">
+                    <h4>WHAT'S INCLUDED</h4>
+
+                    {plan.features
+                      .filter((feature) => feature.included)
+                      .map((feature) => (
+                        <div
+                          className="membership-feature"
+                          key={feature.name}
+                        >
+                          <Check size={17} />
+                          <span>{feature.name}</span>
+                        </div>
+                      ))}
+
+                    {plan.features
+                      .filter((feature) => !feature.included)
+                      .map((feature) => (
+                        <div
+                          className="membership-feature membership-disabled"
+                          key={feature.name}
+                        >
+                          <X size={17} />
+                          <span>{feature.name}</span>
+                        </div>
+                      ))}
+                  </div>
+                </article>
+              );
+            })}
+
+          </div>
+        )}
+
       </section>
 
       <section className="membership-cta">
