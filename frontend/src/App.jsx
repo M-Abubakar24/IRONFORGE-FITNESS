@@ -14,6 +14,7 @@ import Login from "./pages/Login";
 import MemberDashboard from "./pages/MemberDashboard";
 import Register from "./pages/Register";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminDashboard from "./pages/AdminDashboard";
 
 import "./index.css";
 
@@ -33,12 +34,20 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         {/* Protected member pages */}
-        <Route element={<ProtectedRoute />}>
-          <Route
-            path="/dashboard"
-            element={<MemberDashboard />}
-          />
-        </Route>
+<Route element={<ProtectedRoute allowedRoles={["member"]} />}>
+  <Route
+    path="/dashboard"
+    element={<MemberDashboard />}
+  />
+</Route>
+
+{/* Protected admin pages */}
+<Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+  <Route
+    path="/admin"
+    element={<AdminDashboard />}
+  />
+</Route>
       </Routes>
 
       <Footer />
