@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import "./Trainers.css";
 import {
   ArrowRight,
   Award,
@@ -8,60 +9,43 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-
-const trainers = [
-  {
-    id: 1,
-    name: "SHAHZAIB SHAHID",
-    role: "HEAD STRENGTH COACH",
-    specialty: "Strength & Muscle Building",
-    experience: "8+ YEARS",
-    image:
-      "https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=900",
-    description:
-      "Focused on progressive strength training, muscle development, and building sustainable fitness habits.",
-    certifications: ["Strength Training", "Hypertrophy", "Fitness Coaching"],
-  },
-  {
-    id: 2,
-    name: "AHMED HUSSAIN",
-    role: "FITNESS SPECIALIST",
-    specialty: "Fat Loss & Conditioning",
-    experience: "6+ YEARS",
-    image:
-      "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=900",
-    description:
-      "Helps members improve conditioning, build strength, and work toward realistic body-composition goals.",
-    certifications: ["Conditioning", "Weight Management", "HIIT"],
-  },
-  {
-    id: 3,
-    name: "SOPHIA JOHN",
-    role: "PERSONAL TRAINER",
-    specialty: "Functional Fitness",
-    experience: "5+ YEARS",
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=900",
-    description:
-      "Specializes in functional movement, mobility, and helping members develop confidence in their training.",
-    certifications: ["Functional Training", "Mobility", "Core Training"],
-  },
-  {
-    id: 4,
-    name: "HAMZA MANSOOR",
-    role: "PERFORMANCE COACH",
-    specialty: "Athletic Performance",
-    experience: "7+ YEARS",
-    image:
-      "https://images.unsplash.com/photo-1534368270820-9de3d8053204?w=900",
-    description:
-      "Works on athletic conditioning, performance development, and structured training progression.",
-    certifications: ["Performance Training", "Endurance", "Strength"],
-  },
-];
+import api from "../services/api";
 
 const Trainers = () => {
+  const [trainers, setTrainers] = useState([]);
   const [selectedTrainer, setSelectedTrainer] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchTrainers = async () => {
+      try {
+        const response = await api.get("/trainers/public");
+        setTrainers(response.data.trainers || []);
+      } catch (err) {
+        setError(
+          err.response?.data?.message || "Unable to load trainers."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTrainers();
+  }, []);
+
+  const getExperience = (experience) => {
+    return `${experience}+ YEARS`;
+  };
+
+  const getInitials = (name) => {
+    return name
+      .split(" ")
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+  };
 
   return (
     <main className="trainers-page">
@@ -121,62 +105,88 @@ const Trainers = () => {
           </p>
         </div>
 
-        <div className="trainers-grid">
-          {trainers.map((trainer) => (
-            <article className="trainer-card" key={trainer.id}>
-              <div className="trainer-image-wrapper">
-                <img
-                  src={trainer.image}
-                  alt={`${trainer.name} fitness trainer`}
-                  loading="lazy"
-                />
+        {loading && (
+          <p className="trainers-message">Loading our trainers...</p>
+        )}
 
-                <span className="trainer-experience">
-                  {trainer.experience}
-                </span>
+        {error && (
+          <p className="trainers-message trainers-error">{error}</p>
+        )}
 
-                <button
-                  className="trainer-view-btn"
-                  onClick={() => setSelectedTrainer(trainer)}
-                >
-                  VIEW PROFILE
-                  <ArrowRight size={17} />
-                </button>
-              </div>
+        {!loading && !error && trainers.length === 0 && (
+          <p className="trainers-message">
+            Our trainers will be listed here soon. Please check back!
+          </p>
+        )}
 
-              <div className="trainer-card-content">
-                <span className="trainer-role">{trainer.role}</span>
+        {!loading && !error && trainers.length > 0 && (
+          <div className="trainers-grid">
+            {trainers.map((trainer) => (
+              <article className="trainer-card" key={trainer._id}>
+                <div className="trainer-image-wrapper">
+                  {trainer.profileImage ? (
+                    <img
+                      src={trainer.profileImage}
+                      alt={`${trainer.name} fitness trainer`}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="trainer-image-placeholder">
+                      {getInitials(trainer.name)}
+                    </div>
+                  )}
 
-                <h3>{trainer.name}</h3>
-
-                <div className="trainer-specialty">
-                  <Dumbbell size={16} />
-                  {trainer.specialty}
-                </div>
-
-                <div className="trainer-card-bottom">
-                  <span>
-                    <Award size={16} />
-                    PROFESSIONAL COACH
+                  <span className="trainer-experience">
+                    {getExperience(trainer.experience)}
                   </span>
 
                   <button
-                    className="trainer-arrow"
-                    aria-label={`View ${trainer.name} profile`}
+                    className="trainer-view-btn"
                     onClick={() => setSelectedTrainer(trainer)}
                   >
-                    <ArrowRight size={19} />
+                    VIEW PROFILE
+                    <ArrowRight size={17} />
                   </button>
                 </div>
-              </div>
-            </article>
-          ))}
-        </div>
+
+                <div className="trainer-card-content">
+                  <span className="trainer-role">
+                    {trainer.specialization.toUpperCase()}
+                  </span>
+
+                  <h3>{trainer.name.toUpperCase()}</h3>
+
+                  <div className="trainer-specialty">
+                    <Dumbbell size={16} />
+                    {trainer.specialization}
+                  </div>
+
+                  <div className="trainer-card-bottom">
+                    <span>
+                      <Award size={16} />
+                      PROFESSIONAL COACH
+                    </span>
+
+                    <button
+                      className="trainer-arrow"
+                      aria-label={`View ${trainer.name} profile`}
+                      onClick={() => setSelectedTrainer(trainer)}
+                    >
+                      <ArrowRight size={19} />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* CTA SECTION */}
       <section className="trainers-cta">
-        <span className="trainers-eyebrow">YOUR GOALS DESERVE GREAT COACHING</span>
+        <span className="trainers-eyebrow">
+          YOUR GOALS DESERVE GREAT COACHING
+        </span>
 
         <h2>
           READY TO TRAIN
@@ -213,32 +223,43 @@ const Trainers = () => {
               <X size={22} />
             </button>
 
-            <img
-              src={selectedTrainer.image}
-              alt={selectedTrainer.name}
-            />
+            {selectedTrainer.profileImage ? (
+              <img
+                src={selectedTrainer.profileImage}
+                alt={selectedTrainer.name}
+              />
+            ) : (
+              <div className="trainer-modal-placeholder">
+                {getInitials(selectedTrainer.name)}
+              </div>
+            )}
 
             <div className="trainer-modal-content">
               <span className="trainer-role">
-                {selectedTrainer.role}
+                {selectedTrainer.specialization.toUpperCase()}
               </span>
 
               <h2>{selectedTrainer.name}</h2>
 
-              <p>{selectedTrainer.description}</p>
+              <p>
+                {selectedTrainer.bio ||
+                  "Our professional trainer is ready to help you achieve your fitness goals."}
+              </p>
 
-              <h4>AREAS OF EXPERTISE</h4>
+              <h4>AREA OF EXPERTISE</h4>
 
-              {selectedTrainer.certifications.map((item) => (
-                <div className="trainer-certification" key={item}>
-                  <CheckCircle2 size={17} />
-                  {item}
-                </div>
-              ))}
+              <div className="trainer-certification">
+                <CheckCircle2 size={17} />
+                {selectedTrainer.specialization}
+              </div>
 
               <p className="trainer-modal-experience">
-                Experience: {selectedTrainer.experience}
+                Experience: {getExperience(selectedTrainer.experience)}
               </p>
+
+              {selectedTrainer.phone && (
+                <p>Contact: {selectedTrainer.phone}</p>
+              )}
             </div>
           </div>
         </div>

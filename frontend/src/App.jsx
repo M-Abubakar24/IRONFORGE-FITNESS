@@ -15,7 +15,8 @@ import MemberDashboard from "./pages/MemberDashboard";
 import Register from "./pages/Register";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminDashboard from "./pages/AdminDashboard";
-
+import AdminMembers from "./pages/AdminMembers";
+import TrainerManagement from "./pages/TrainerManagement";
 import "./index.css";
 
 function App() {
@@ -43,10 +44,9 @@ function App() {
 
 {/* Protected admin pages */}
 <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-  <Route
-    path="/admin"
-    element={<AdminDashboard />}
-  />
+  <Route path="/admin" element={<AdminDashboard />} />
+  <Route path="/admin/members" element={<AdminMembers />} />
+  <Route path="/admin/trainers" element={<TrainerManagement />} />
 </Route>
       </Routes>
 

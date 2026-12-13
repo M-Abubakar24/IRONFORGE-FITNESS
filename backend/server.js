@@ -8,12 +8,16 @@ const authRoutes = require("./routes/authRoutes");
 const app = express();
 const membershipRoutes = require("./routes/membershipRoutes");
 const subscriptionRoutes = require("./routes/subscriptionRoutes");
+const userRoutes = require("./routes/userRoutes");
+const trainerRoutes = require("./routes/trainerRoutes");
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/membership", membershipRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/trainers", trainerRoutes);
 // Health check
 app.get("/", (req, res) => {
   res.status(200).json({

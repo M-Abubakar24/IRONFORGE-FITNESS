@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../services/api";
 import "./AdminDashboard.css";
 
@@ -10,27 +11,26 @@ function AdminDashboard() {
   const [processingId, setProcessingId] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Fetch all membership subscriptions
   const fetchSubscriptions = async () => {
-  try {
-    setError("");
+    try {
+      setError("");
 
-    const response = await api.get("/subscriptions/admin/all");
+      const response = await api.get("/subscriptions/admin/all");
 
-    console.log("Dashboard API data:", response.data);
-    console.log("Dashboard subscriptions:", response.data.subscriptions);
+      setSubscriptions(response.data.subscriptions || []);
+    } catch (err) {
+      console.error("Dashboard fetch error:", err);
 
-    setSubscriptions(response.data.subscriptions || []);
-  } catch (err) {
-    console.error("Dashboard fetch error:", err);
+      setError(
+        err.response?.data?.message ||
+        "Unable to load membership requests."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    setError(
-      err.response?.data?.message ||
-      "Unable to load membership requests."
-    );
-  } finally {
-    setLoading(false);
-  }
-};
   // Approve or reject membership requests
   const handleReview = async (subscription, action) => {
     if (subscription.status !== "pending") return;
@@ -63,7 +63,8 @@ function AdminDashboard() {
       );
 
       setNotice(
-        response.data.message || "Membership request updated successfully."
+        response.data.message ||
+        "Membership request updated successfully."
       );
 
       await fetchSubscriptions();
@@ -97,6 +98,7 @@ function AdminDashboard() {
       0
     );
 
+  // Format dates
   const formatDate = (date) => {
     if (!date) return "Not started";
 
@@ -127,13 +129,26 @@ function AdminDashboard() {
             </p>
           </div>
 
-          <button
-            className="admin-refresh-btn"
-            onClick={fetchSubscriptions}
-            disabled={loading || Boolean(processingId)}
-          >
-            ↻ Refresh Data
-          </button>
+          {/* Header Actions */}
+          <div className="admin-header-actions">
+            <Link
+              to="/admin/members"
+              className="admin-manage-members-btn"
+            >
+              <span>♙</span>
+              Manage Members
+            </Link>
+<Link to="/admin/trainers" className="admin-manage-members-btn">
+  Manage Trainers
+</Link>
+            <button
+              className="admin-refresh-btn"
+              onClick={fetchSubscriptions}
+              disabled={loading || Boolean(processingId)}
+            >
+              ↻ Refresh Data
+            </button>
+          </div>
         </section>
 
         {/* Notifications */}
@@ -154,6 +169,7 @@ function AdminDashboard() {
 
           <div className="admin-stat-card">
             <div className="stat-icon">▣</div>
+
             <div>
               <p>Total Requests</p>
               <h2>{subscriptions.length}</h2>
@@ -163,6 +179,7 @@ function AdminDashboard() {
 
           <div className="admin-stat-card">
             <div className="stat-icon pending-icon">◷</div>
+
             <div>
               <p>Pending Requests</p>
               <h2>{pendingCount}</h2>
@@ -172,6 +189,7 @@ function AdminDashboard() {
 
           <div className="admin-stat-card">
             <div className="stat-icon active-icon">✓</div>
+
             <div>
               <p>Active Members</p>
               <h2>{activeCount}</h2>
@@ -181,6 +199,7 @@ function AdminDashboard() {
 
           <div className="admin-stat-card">
             <div className="stat-icon revenue-icon">₨</div>
+
             <div>
               <p>Collected Revenue</p>
               <h2>
@@ -292,7 +311,7 @@ function AdminDashboard() {
                         </span>
                       </td>
 
-                      {/* Subscription status */}
+                      {/* Subscription Status */}
                       <td>
                         <span
                           className={`status-badge ${subscription.status}`}
@@ -301,7 +320,7 @@ function AdminDashboard() {
                         </span>
                       </td>
 
-                      {/* Start date */}
+                      {/* Start Date */}
                       <td>
                         {formatDate(subscription.startsAt)}
                       </td>
@@ -313,10 +332,7 @@ function AdminDashboard() {
 
                             <button
                               className="approve-btn"
-                              disabled={
-                                processingId === subscription._id ||
-                                Boolean(processingId)
-                              }
+                              disabled={Boolean(processingId)}
                               onClick={() =>
                                 handleReview(subscription, "approve")
                               }
@@ -328,10 +344,7 @@ function AdminDashboard() {
 
                             <button
                               className="reject-btn"
-                              disabled={
-                                processingId === subscription._id ||
-                                Boolean(processingId)
-                              }
+                              disabled={Boolean(processingId)}
                               onClick={() =>
                                 handleReview(subscription, "reject")
                               }
@@ -360,6 +373,7 @@ function AdminDashboard() {
         {/* Footer */}
         <footer className="admin-footer">
           <span>IRONFORGE FITNESS CLUB</span>
+
           <span>
             FORGED BY DISCIPLINE. BUILT FOR STRENGTH.
           </span>

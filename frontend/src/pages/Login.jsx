@@ -31,7 +31,17 @@ function Login() {
       const response = await loginUser(formData);
 
       if (response.success) {
-        navigate("/dashboard");
+        const user = response.user;
+
+        if (user.role === "admin") {
+          navigate("/admin", { replace: true });
+        } else if (user.role === "member") {
+          navigate("/dashboard", { replace: true });
+        } else if (user.role === "trainer") {
+          navigate("/trainer", { replace: true });
+        } else {
+          setError("Your account has an unrecognized role.");
+        }
       }
     } catch (err) {
       setError(
@@ -52,7 +62,7 @@ function Login() {
         </h1>
 
         <p className="login-subtitle">
-          Sign in to your member account
+          Sign in to your account
         </p>
 
         {error && (

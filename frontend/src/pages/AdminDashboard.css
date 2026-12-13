@@ -398,3 +398,48 @@
   border-radius: 8px;
   margin-bottom: 22px;
 }
+
+/* Admin Dashboard Header Actions */
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-manage-members-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #2563EB;
+  color: #F1F5F9;
+  border: 1px solid #2563EB;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.3s ease;
+}
+
+.admin-manage-members-btn:hover {
+  background: #38BDF8;
+  border-color: #38BDF8;
+  color: #080D18;
+}
+
+.admin-header-actions .admin-refresh-btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .admin-header-actions {
+    width: 100%;
+  }
+
+  .admin-header-actions a,
+  .admin-header-actions button {
+    flex: 1;
+  }
+}
