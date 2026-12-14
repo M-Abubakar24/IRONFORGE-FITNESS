@@ -39,7 +39,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
-
+assignedTrainer: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Trainer",
+  default: null,
+},
     isActive: {
       type: Boolean,
       default: true,

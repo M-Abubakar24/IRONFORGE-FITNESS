@@ -5,6 +5,7 @@ const {
   getAllMembers,
   getMemberById,
   updateMemberStatus,
+  assignTrainerToMember,
 } = require("../controllers/userController");
 
 const {
@@ -20,5 +21,9 @@ router.use(protect, authorizeRoles("admin"));
 router.get("/admin/all", getAllMembers);
 router.get("/admin/:id", getMemberById);
 router.patch("/admin/:id/status", updateMemberStatus);
+router.patch(
+  "/admin/:id/assign-trainer",
+  assignTrainerToMember
+);
 
 module.exports = router;

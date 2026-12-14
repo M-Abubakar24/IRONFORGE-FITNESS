@@ -9,6 +9,7 @@ const {
   updateTrainer,
   updateTrainerStatus,
   getPublicTrainers,
+  getMyTrainerProfile,
 } = require("../controllers/trainerController");
 
 const { protect, authorizeRoles } = require("../middleware/authMiddleware");
@@ -16,6 +17,12 @@ const { protect, authorizeRoles } = require("../middleware/authMiddleware");
 // Public route: Get all trainers
 router.get("/", getAllTrainers);
 router.get("/public", getPublicTrainers);
+router.get(
+  "/me",
+  protect,
+  authorizeRoles("trainer"),
+  getMyTrainerProfile
+);
 // Admin-only routes
 router.post(
   "/admin",

@@ -1,14 +1,19 @@
 
 const Trainer = require("../models/Trainer");
+const User = require("../models/User");
+const bcrypt = require("bcryptjs");
 
 // @desc   Add a new trainer
 // @route  POST /api/trainers/admin
 // @access Admin
 const createTrainer = async (req, res) => {
+  let createdUser = null;
+
   try {
     const {
       name,
       email,
+      password,
       phone,
       specialization,
       experience,
@@ -16,15 +21,42 @@ const createTrainer = async (req, res) => {
       profileImage,
     } = req.body;
 
-    if (!name || !email || !specialization || experience === undefined) {
+    if (
+      !name ||
+      !email ||
+      !password ||
+      !specialization ||
+      experience === undefined
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Name, email, specialization and experience are required.",
+        message:
+          "Name, email, password, specialization and experience are required.",
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Temporary password must contain at least 8 characters.",
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "An account with this email already exists.",
       });
     }
 
     const existingTrainer = await Trainer.findOne({
-      email: email.toLowerCase().trim(),
+      email: normalizedEmail,
     });
 
     if (existingTrainer) {
@@ -34,27 +66,50 @@ const createTrainer = async (req, res) => {
       });
     }
 
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    createdUser = await User.create({
+      name: name.trim(),
+      email: normalizedEmail,
+      password: hashedPassword,
+      phone: phone || "",
+      role: "trainer",
+      profileImage: profileImage || "",
+      isActive: true,
+    });
+
     const trainer = await Trainer.create({
-      name,
-      email,
-      phone,
+      userId: createdUser._id,
+      name: name.trim(),
+      email: normalizedEmail,
+      phone: phone || "",
       specialization,
       experience,
-      bio,
-      profileImage,
+      bio: bio || "",
+      profileImage: profileImage || "",
+      isActive: true,
     });
 
     return res.status(201).json({
       success: true,
-      message: "Trainer created successfully.",
+      message: "Trainer and login account created successfully.",
       trainer,
+      account: {
+        email: createdUser.email,
+        role: createdUser.role,
+      },
     });
   } catch (error) {
+    // Roll back the User if Trainer creation fails.
+    if (createdUser) {
+      await User.findByIdAndDelete(createdUser._id);
+    }
+
     console.error("Create trainer error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Unable to create trainer.",
+      message: "Unable to create trainer account.",
     });
   }
 };
@@ -160,7 +215,14 @@ const updateTrainer = async (req, res) => {
         message: "Trainer not found.",
       });
     }
-
+if (trainer.userId) {
+  await User.findByIdAndUpdate(trainer.userId, {
+    name: trainer.name,
+    email: trainer.email,
+    phone: trainer.phone,
+    profileImage: trainer.profileImage,
+  });
+}
     return res.status(200).json({
       success: true,
       message: "Trainer updated successfully.",
@@ -202,7 +264,11 @@ const updateTrainerStatus = async (req, res) => {
         message: "Trainer not found.",
       });
     }
-
+if (trainer.userId) {
+  await User.findByIdAndUpdate(trainer.userId, {
+    isActive: trainer.isActive,
+  });
+}
     return res.status(200).json({
       success: true,
       message: `Trainer ${isActive ? "activated" : "deactivated"} successfully.`,
@@ -236,6 +302,34 @@ const getPublicTrainers = async (req, res) => {
     });
   }
 };
+
+const getMyTrainerProfile = async (req, res) => {
+  try {
+    const trainer = await Trainer.findOne({
+      userId: req.user._id,
+    });
+
+    if (!trainer) {
+      return res.status(404).json({
+        success: false,
+        message: "Trainer profile not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      trainer,
+    });
+  } catch (error) {
+    console.error("Get trainer profile error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch trainer profile.",
+    });
+  }
+};
+
 module.exports = {
   createTrainer,
   getAllTrainers,
@@ -243,4 +337,5 @@ module.exports = {
   updateTrainer,
   updateTrainerStatus,
   getPublicTrainers,
+  getMyTrainerProfile,
 };

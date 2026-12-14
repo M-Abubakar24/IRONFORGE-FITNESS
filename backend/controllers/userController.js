@@ -1,7 +1,7 @@
 
 const User = require("../models/User");
 const Subscription = require("../models/Subscription");
-
+const Trainer = require("../models/Trainer");
 // GET ALL REGISTERED MEMBERS
 const getAllMembers = async (req, res) => {
   try {
@@ -107,8 +107,84 @@ const updateMemberStatus = async (req, res) => {
   }
 };
 
+// ASSIGN OR UNASSIGN TRAINER TO A MEMBER
+const assignTrainerToMember = async (req, res) => {
+  try {
+    const { trainerId } = req.body;
+    const { id } = req.params;
+
+    // Find the member
+    const member = await User.findOne({
+      _id: id,
+      role: "member",
+    });
+
+    if (!member) {
+      return res.status(404).json({
+        success: false,
+        message: "Member not found.",
+      });
+    }
+
+    // Allow null to remove the current assignment
+    if (trainerId === null) {
+      member.assignedTrainer = null;
+      await member.save();
+
+      return res.status(200).json({
+        success: true,
+        message: "Trainer assignment removed successfully.",
+        member,
+      });
+    }
+
+    // Validate trainer ID
+    if (!trainerId || !require("mongoose").Types.ObjectId.isValid(trainerId)) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid trainer ID is required.",
+      });
+    }
+
+    // Find an active trainer
+    const trainer = await Trainer.findOne({
+      _id: trainerId,
+      isActive: true,
+    });
+
+    if (!trainer) {
+      return res.status(404).json({
+        success: false,
+        message: "Active trainer not found.",
+      });
+    }
+
+    // Assign trainer
+    member.assignedTrainer = trainer._id;
+    await member.save();
+
+    const updatedMember = await User.findById(member._id)
+      .select("-password")
+      .populate("assignedTrainer", "name email specialization");
+
+    return res.status(200).json({
+      success: true,
+      message: "Trainer assigned successfully.",
+      member: updatedMember,
+    });
+  } catch (error) {
+    console.error("Assign trainer error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to assign trainer.",
+    });
+  }
+};
+
 module.exports = {
   getAllMembers,
   getMemberById,
   updateMemberStatus,
+  assignTrainerToMember,
 };

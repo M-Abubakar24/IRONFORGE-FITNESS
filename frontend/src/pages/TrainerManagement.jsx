@@ -7,6 +7,7 @@ import "./TrainerManagement.css";
 const emptyForm = {
   name: "",
   email: "",
+  password: "",
   phone: "",
   specialization: "",
   experience: "",
@@ -66,41 +67,46 @@ function TrainerManagement() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    setError("");
-    setSuccess("");
+  e.preventDefault();
+  setSaving(true);
+  setError("");
+  setSuccess("");
 
-    try {
-      const payload = {
-        ...formData,
-        experience: Number(formData.experience),
-      };
+  try {
+    const payload = {
+      ...formData,
+      experience: Number(formData.experience),
+    };
 
-      if (editingId) {
-        await api.patch(`/trainers/admin/${editingId}`, payload);
-        setSuccess("Trainer updated successfully.");
-      } else {
-        await api.post("/trainers/admin", payload);
-        setSuccess("Trainer added successfully.");
-      }
+    if (editingId) {
+      delete payload.password;
 
-      resetForm();
-      await fetchTrainers();
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to save trainer."
+      await api.patch(`/trainers/admin/${editingId}`, payload);
+      setSuccess("Trainer updated successfully.");
+    } else {
+      await api.post("/trainers/admin", payload);
+      setSuccess(
+        "Trainer and login account created successfully."
       );
-    } finally {
-      setSaving(false);
     }
-  };
+
+    resetForm();
+    await fetchTrainers();
+  } catch (err) {
+    setError(
+      err.response?.data?.message || "Unable to save trainer."
+    );
+  } finally {
+    setSaving(false);
+  }
+};
 
   const handleEdit = (trainer) => {
     setEditingId(trainer._id);
     setFormData({
       name: trainer.name || "",
       email: trainer.email || "",
+      password: "",
       phone: trainer.phone || "",
       specialization: trainer.specialization || "",
       experience: String(trainer.experience ?? ""),
@@ -198,7 +204,18 @@ function TrainerManagement() {
                 onChange={handleChange}
                 required
               />
-
+{!editingId && (
+  <input
+    name="password"
+    type="password"
+    placeholder="Temporary login password (minimum 8 characters)"
+    value={formData.password}
+    onChange={handleChange}
+    minLength={8}
+    autoComplete="new-password"
+    required
+  />
+)}
               <input
                 name="phone"
                 placeholder="Phone number"

@@ -16,7 +16,11 @@ const trainerSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-
+userId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "User",
+  default: null,
+},
     phone: {
       type: String,
       default: "",
