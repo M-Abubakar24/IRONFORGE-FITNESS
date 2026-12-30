@@ -119,7 +119,7 @@ function TrainerDashboard() {
 
       <div className="trainer-bio-card">
         <h2>I am a certified Yoga Trainer with 10 years of experience helping individuals improve their physical fitness, flexibility, balance, and mental well-being. My training approach focuses on personalized guidance, proper techniques, and mindful movement to help members achieve their fitness goals. I believe fitness is not just about physical strength but also about building a healthy mind and lifestyle.</h2>
-        <p>{trainer?.bio || "No biography added yet."}</p>
+        <p>{trainer?.bio}</p>
       </div>
     </div>
   );
