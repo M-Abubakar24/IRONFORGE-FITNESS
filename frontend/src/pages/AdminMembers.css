@@ -322,3 +322,43 @@
     grid-template-columns: 1fr;
   }
 }
+.assign-trainer-select {
+  padding: 9px 10px;
+  background: #080d18;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  outline: none;
+  min-width: 150px;
+}
+
+.assign-trainer-select:focus {
+  border-color: #38bdf8;
+}
+
+.assign-trainer-btn {
+  padding: 9px 12px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.assign-trainer-btn:hover {
+  background: #1d4ed8;
+}
+
+.assign-trainer-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.member-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 300px;
+}

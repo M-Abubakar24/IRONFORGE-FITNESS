@@ -7,27 +7,33 @@ import "./TrainerDashboard.css";
 
 function TrainerDashboard() {
   const [trainer, setTrainer] = useState(null);
+  const [memberCount, setMemberCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const response = await api.get("/trainers/me");
-        setTrainer(response.data.trainer);
-      } catch (err) {
-        setError(
-          err.response?.data?.message || "Unable to load trainer profile."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchDashboardData = async () => {
+    try {
+      const [profileResponse, membersResponse] = await Promise.all([
+        api.get("/trainers/me"),
+        api.get("/trainers/my-members"),
+      ]);
 
-    fetchProfile();
-  }, []);
+      setTrainer(profileResponse.data.trainer);
+      setMemberCount(membersResponse.data.count || 0);
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Unable to load trainer dashboard."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchDashboardData();
+}, []);
 
   const handleLogout = () => {
     logoutUser();
@@ -59,15 +65,36 @@ function TrainerDashboard() {
           {trainer?.name?.charAt(0).toUpperCase()}
         </div>
 
-        <div>
-          <h2>{trainer?.name}</h2>
-          <p>{trainer?.specialization}</p>
-          <span className={trainer?.isActive ? "active-status" : "inactive-status"}>
-            {trainer?.isActive ? "Active Trainer" : "Inactive Trainer"}
-          </span>
-        </div>
-      </div>
+        <div className="trainer-profile-info">
+  <h2>{trainer?.name}</h2>
 
+  <div className="trainer-profile-badges">
+    <span className="trainer-specialization-badge">
+      ✦ {trainer?.specialization}
+    </span>
+
+    <span className={`trainer-status-badge ${
+      trainer?.isActive ? "active" : "inactive"
+    }`}>
+      <span className="status-dot"></span>
+      {trainer?.isActive ? "Active Trainer" : "Inactive Trainer"}
+    </span>
+  </div>
+</div>
+      </div>
+<div className="trainer-stats-grid">
+  <div className="trainer-stat-card">
+    <span>Assigned Members</span>
+    <h2>{memberCount}</h2>
+
+    <button
+      onClick={() => navigate("/trainer/members")}
+      className="trainer-view-members-btn"
+    >
+      View My Members →
+    </button>
+  </div>
+</div>
       <div className="trainer-details-grid">
         <div className="trainer-detail-card">
           <span>Email</span>
@@ -91,7 +118,7 @@ function TrainerDashboard() {
       </div>
 
       <div className="trainer-bio-card">
-        <h2>About Me</h2>
+        <h2>I am a certified Yoga Trainer with 10 years of experience helping individuals improve their physical fitness, flexibility, balance, and mental well-being. My training approach focuses on personalized guidance, proper techniques, and mindful movement to help members achieve their fitness goals. I believe fitness is not just about physical strength but also about building a healthy mind and lifestyle.</h2>
         <p>{trainer?.bio || "No biography added yet."}</p>
       </div>
     </div>

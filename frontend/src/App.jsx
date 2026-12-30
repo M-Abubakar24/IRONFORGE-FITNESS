@@ -18,6 +18,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminMembers from "./pages/AdminMembers";
 import TrainerManagement from "./pages/TrainerManagement";
 import TrainerDashboard from "./pages/TrainerDashboard";
+import TrainerMembers from "./pages/TrainerMembers";
 import "./index.css";
 
 function App() {
@@ -53,7 +54,8 @@ function App() {
 
 {/* Protected trainer pages */}
 <Route element={<ProtectedRoute allowedRoles={["trainer"]} />}>
-  <Route path="/trainer" element={<TrainerDashboard />} />
+<Route path="/trainer" element={<TrainerDashboard />} />
+<Route path="/trainer/members" element={<TrainerMembers />} />
 </Route>
 
       </Routes>

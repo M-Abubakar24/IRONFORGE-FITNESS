@@ -330,6 +330,45 @@ const getMyTrainerProfile = async (req, res) => {
   }
 };
 
+const getMyAssignedMembers = async (req, res) => {
+  try {
+    // Find the trainer profile linked to the logged-in account
+    const trainer = await Trainer.findOne({
+      userId: req.user._id,
+    });
+
+    if (!trainer) {
+      return res.status(404).json({
+        success: false,
+        message: "Trainer profile not found.",
+      });
+    }
+
+    // Find only members assigned to this trainer
+    const members = await User.find({
+      role: "member",
+      assignedTrainer: trainer._id,
+    })
+      .select("-password")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      count: members.length,
+      members,
+    });
+  } catch (error) {
+    console.error("Get assigned members error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch assigned members.",
+    });
+  }
+};
+
+
 module.exports = {
   createTrainer,
   getAllTrainers,
@@ -338,4 +377,5 @@ module.exports = {
   updateTrainerStatus,
   getPublicTrainers,
   getMyTrainerProfile,
+  getMyAssignedMembers,
 };

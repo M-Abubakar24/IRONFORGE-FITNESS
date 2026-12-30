@@ -10,6 +10,7 @@ const {
   updateTrainerStatus,
   getPublicTrainers,
   getMyTrainerProfile,
+  getMyAssignedMembers,
 } = require("../controllers/trainerController");
 
 const { protect, authorizeRoles } = require("../middleware/authMiddleware");
@@ -51,5 +52,10 @@ router.patch(
   authorizeRoles("admin"),
   updateTrainerStatus
 );
-
+router.get(
+  "/my-members",
+  protect,
+  authorizeRoles("trainer"),
+  getMyAssignedMembers
+);
 module.exports = router;

@@ -6,6 +6,9 @@ import "./AdminMembers.css";
 
 function AdminMembers() {
   const [members, setMembers] = useState([]);
+  const [trainers, setTrainers] = useState([]);
+  const [trainerSelections, setTrainerSelections] = useState({});
+  const [assigningId, setAssigningId] = useState(null);
   const [search, setSearch] = useState("");
   const [selectedMember, setSelectedMember] = useState(null);
   const [subscriptions, setSubscriptions] = useState([]);
@@ -29,9 +32,23 @@ function AdminMembers() {
       setLoading(false);
     }
   };
+const fetchTrainers = async () => {
+  try {
+    const response = await api.get("/trainers");
 
-  useEffect(() => {
+    setTrainers(
+      (response.data.trainers || []).filter(
+        (trainer) => trainer.isActive
+      )
+    );
+  } catch (err) {
+    console.error("Fetch trainers error:", err);
+    setError("Unable to load trainers.");
+  }
+};
+useEffect(() => {
     fetchMembers();
+    fetchTrainers();
   }, []);
 
   // Search members
@@ -106,7 +123,42 @@ function AdminMembers() {
       setProcessingId(null);
     }
   };
+const assignTrainer = async (member) => {
+  const trainerId = trainerSelections[member._id] ?? "";
 
+  if (!trainerId) {
+    setError("Please select a trainer first.");
+    return;
+  }
+
+  try {
+    setAssigningId(member._id);
+    setError("");
+
+    const response = await api.patch(
+      `/users/admin/${member._id}/assign-trainer`,
+      { trainerId }
+    );
+
+    const updatedMember = response.data.member;
+
+    setMembers((previous) =>
+      previous.map((item) =>
+        item._id === member._id ? updatedMember : item
+      )
+    );
+
+    setError("");
+    alert("Trainer assigned successfully!");
+  } catch (err) {
+    console.error("Assign trainer error:", err);
+    setError(
+      err.response?.data?.message || "Unable to assign trainer."
+    );
+  } finally {
+    setAssigningId(null);
+  }
+};
   const formatDate = (date) => {
     if (!date) return "N/A";
 
@@ -241,27 +293,62 @@ function AdminMembers() {
 
                       <td>
                         <div className="member-actions">
-                          <button
-                            className="member-view-btn"
-                            onClick={() => viewMember(member._id)}
-                          >
-                            View
-                          </button>
+  <button
+    className="member-view-btn"
+    onClick={() => viewMember(member._id)}
+  >
+    View
+  </button>
 
-                          <button
-                            className={`member-toggle-btn ${
-                              member.isActive ? "deactivate" : "activate"
-                            }`}
-                            onClick={() => toggleMemberStatus(member)}
-                            disabled={processingId === member._id}
-                          >
-                            {processingId === member._id
-                              ? "Updating..."
-                              : member.isActive
-                              ? "Deactivate"
-                              : "Activate"}
-                          </button>
-                        </div>
+  <button
+    className={`member-toggle-btn ${
+      member.isActive ? "deactivate" : "activate"
+    }`}
+    onClick={() => toggleMemberStatus(member)}
+    disabled={processingId === member._id}
+  >
+    {processingId === member._id
+      ? "Updating..."
+      : member.isActive
+      ? "Deactivate"
+      : "Activate"}
+  </button>
+
+  <select
+    className="assign-trainer-select"
+    value={
+      trainerSelections[member._id] ??
+      (typeof member.assignedTrainer === "object"
+        ? member.assignedTrainer?._id
+        : member.assignedTrainer) ??
+      ""
+    }
+    onChange={(e) =>
+      setTrainerSelections((previous) => ({
+        ...previous,
+        [member._id]: e.target.value,
+      }))
+    }
+  >
+    <option value="">Select Trainer</option>
+
+    {trainers.map((trainer) => (
+      <option key={trainer._id} value={trainer._id}>
+        {trainer.name} - {trainer.specialization}
+      </option>
+    ))}
+  </select>
+
+  <button
+    className="assign-trainer-btn"
+    onClick={() => assignTrainer(member)}
+    disabled={assigningId === member._id}
+  >
+    {assigningId === member._id
+      ? "Assigning..."
+      : "Assign Trainer"}
+  </button>
+</div>
                       </td>
                     </tr>
                   ))}
